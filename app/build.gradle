@@ -38,10 +38,16 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig (ksFile != null && ksPass != null) ? signingConfigs.fixed : signingConfigs.debug
+            if (ksFile != null && ksPass != null) {
+                signingConfig = signingConfigs.fixed
+            } else {
+                signingConfig = signingConfigs.debug
+            }
         }
         debug {
-            if (ksFile != null && ksPass != null) signingConfig signingConfigs.fixed
+            if (ksFile != null && ksPass != null) {
+                signingConfig = signingConfigs.fixed
+            }
         }
     }
 }
