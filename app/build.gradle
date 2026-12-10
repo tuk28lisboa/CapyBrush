@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.example.capybrush'      // code package (not what the phone sees)
+    compileSdk 34
+
+    defaultConfig {
+        // Own app id: installs next to Tour Guide (com.example.tourguide) and the earlier test builds
+        applicationId "com.tuk28lisboa.capybrush"
+        minSdk 19          // Android 4.4 KitKat and newer
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    // One fixed signing key, so every new APK installs as an update over the old one.
+    // GitHub Actions supplies it (KEYSTORE_FILE / KEYSTORE_PASSWORD); local builds use Android's debug key.
+    def ksFile = System.getenv("KEYSTORE_FILE")
+    def ksPass = System.getenv("KEYSTORE_PASSWORD")
+    if (ksFile != null && ksPass != null) {
+        signingConfigs {
+            fixed {
+                storeFile file(ksFile)
+                storePassword ksPass
+                keyAlias "capybrush"
+                keyPassword ksPass
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig (ksFile != null && ksPass != null) ? signingConfigs.fixed : signingConfigs.debug
+        }
+        debug {
+            if (ksFile != null && ksPass != null) signingConfig signingConfigs.fixed
+        }
+    }
+}
